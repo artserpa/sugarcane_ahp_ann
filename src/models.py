@@ -1,0 +1,116 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+from tensorflow import keras
+from tensorflow.keras import layers
+
+def build_model(hidden_units, activation, optimizer):
+    model = keras.Sequential([
+        layers.Dense(hidden_units, activation=activation, input_shape=(2,)),
+        layers.Dense(1, activation='linear')
+    ])
+    model.compile(optimizer=optimizer, loss='mse')
+    return model
+
+def train_and_evaluate(X, y, hidden_units, activation, optimizer,
+                       runs=5, epochs=200, batch_size=2, test_size=0.3):
+    mse_scores, r2_scores, models = [], [], []
+
+    for i in range(runs):
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=test_size,random_state=42+i, shuffle=True
+        )
+        
+        model = build_model(hidden_units, activation, optimizer)
+        model.fit(X_train, y_train, epochs=epochs,
+                  batch_size=batch_size, verbose=0)
+        
+        y_pred = model.predict(X_test)
+        mse = mean_squared_error(y_test, y_pred)
+        r2 = r2_score(y_test, y_pred)
+
+        mse_scores.append(mse)
+        r2_scores.append(r2)
+        models.append(model)
+        best_model = models[np.argmin(mse_scores)]
+
+    return {
+       'hidden_units': hidden_units,
+       'activation': activation,
+       'optimizer': optimizer,
+       'avg_mse': np.mean(mse_scores),
+       'std_mse': np.std(mse_scores),
+       'avg_r2': np.mean(r2_scores),
+       'model': best_model
+    }
+
+def plot_top_10(df, target_name):
+    plt.figure(figsize=(12, 6))
+    bars = plt.bar(range(len(df)), df['avg_mse'], yerr=df['std_mse'], capsize=5)
+
+    plt.xticks(
+        range(len(df)),
+        [f"{a}-{o}-{h}" for a,o,h in zip(df["activation"], df["optimizer"], df["hidden_units"])],
+        rotation=45, ha="right"
+    )
+    plt.ylabel('MSE')
+    plt.title(f'Top 10 configurations - {target_name}')
+    plt.show()
+
+def plot_sorted(y_true, y_pred, split, target_name):
+    order = np.argsort(y_true.flatten())
+    y_true_sorted = y_true[order]
+    y_pred_sorted = y_pred[order]
+
+    plt.figure(figsize=(8, 5))
+    plt.plot(range(len(y_true_sorted)), y_true_sorted, 'o', label='Experimental')
+    plt.plot(range(len(y_pred_sorted)), y_pred_sorted, '-', label='Model')
+    plt.xlabel('Sample')
+    plt.ylabel(target_name)
+    plt.legend()
+    plt.title(f'{target_name} ({split}) - Experimental vs. Model')
+    plt.show()
+
+def plot_scatter(y_true, y_pred, split, target_name):
+    plt.figure(figsize=(6, 6))
+    plt.scatter(y_true, y_pred, label='Data')
+    min_val = min(y_true.min(), y_pred.min())
+    max_val = max(y_true.max(), y_pred.max())
+    plt.plot([min_val*0.9, max_val*1.1], [min_val*0.9, max_val*1.1], 'k--', label='y=x')
+    r2 = r2_score(y_true, y_pred)
+    plt.xlabel('Experimental')
+    plt.ylabel('Model')
+    plt.title(f'{target_name} ({split}) - R2={r2:.3f}')
+    plt.legend()
+    plt.show()
+
+def evaluate_best_model(X, y, scaler_y, best_config, target_name,
+                         epochs=200, batch_size=2, test_size=0.3):
+    X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=test_size,random_state=42, shuffle=True
+        )
+    
+    model = build_model(
+        best_config['hidden_units'],
+        best_config['activation'],
+        best_config['optimizer']
+    )
+    model.fit(X_train, y_train, epochs=epochs, batch_size=batch_size, verbose=0)
+
+    y_train_pred = model.predict(X_train)
+    y_test_pred = model.predict(X_test)
+
+    y_train_true = scaler_y.inverse_transform(y_train)
+    y_test_true = scaler_y.inverse_transform(y_test)
+    y_train_pred = scaler_y.inverse_transform(y_train_pred)
+    y_test_pred = scaler_y.inverse_transform(y_test_pred)
+
+    plot_sorted(y_train_true, y_train_pred, 'Train', target_name)
+    plot_sorted(y_test_true, y_test_pred, 'Test', target_name)
+
+    r2_train = plot_scatter(y_train_true, y_train_pred, 'Train', target_name)
+    r2_test = plot_scatter(y_test_true, y_test_pred, 'Test', target_name)
+
+    return {'r2_train': r2_train, 'r2_test': r2_test, 'model': model}

@@ -1,0 +1,8 @@
+{
+    "hidden_units":4,
+    "activation":"relu",
+    "optimizer":"sgd",
+    "avg_mse":0.2744042377,
+    "std_mse":0.1595954108,
+    "avg_r2":0.553575885
+}
