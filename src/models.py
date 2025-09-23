@@ -4,11 +4,13 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
 from tensorflow import keras
-from tensorflow.keras import layers
+from tensorflow.keras import layers, regularizers, callbacks
 
-def build_model(hidden_units, activation, optimizer):
+def build_model(hidden_units, activation, optimizer, l2=0.0):
     model = keras.Sequential([
-        layers.Dense(hidden_units, activation=activation, input_shape=(2,)),
+        layers.Dense(hidden_units, activation=activation,
+                     kernel_regularizer=regularizers.l2(l2),
+                     input_shape=(2,)),
         layers.Dense(1, activation='linear')
     ])
     model.compile(optimizer=optimizer, loss='mse')
@@ -23,9 +25,14 @@ def train_and_evaluate(X, y, hidden_units, activation, optimizer,
             X, y, test_size=test_size,random_state=42+i, shuffle=True
         )
         
+        es = callbacks.EarlyStopping(monitor='loss', patience=20, restore_best_weights=True)
         model = build_model(hidden_units, activation, optimizer)
-        model.fit(X_train, y_train, epochs=epochs,
-                  batch_size=batch_size, verbose=0)
+        model.fit(X_train, 
+                  y_train, 
+                  epochs=epochs,
+                  batch_size=batch_size,
+                  callbacks=[es], 
+                  verbose=0)
         
         y_pred = model.predict(X_test)
         mse = mean_squared_error(y_test, y_pred)
@@ -87,7 +94,7 @@ def plot_scatter(y_true, y_pred, split, target_name):
     plt.show()
 
 def evaluate_best_model(X, y, scaler_y, best_config, target_name,
-                         epochs=200, batch_size=1, test_size=0.2):
+                         epochs=200, batch_size=1, test_size=0.3):
     X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=test_size,random_state=42, shuffle=True
         )
