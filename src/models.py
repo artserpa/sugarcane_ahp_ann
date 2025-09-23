@@ -87,7 +87,7 @@ def plot_scatter(y_true, y_pred, split, target_name):
     plt.show()
 
 def evaluate_best_model(X, y, scaler_y, best_config, target_name,
-                         epochs=200, batch_size=2, test_size=0.3):
+                         epochs=200, batch_size=1, test_size=0.2):
     X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=test_size,random_state=42, shuffle=True
         )
