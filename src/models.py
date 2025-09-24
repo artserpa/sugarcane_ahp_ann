@@ -5,6 +5,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
 from tensorflow import keras
 from tensorflow.keras import layers, regularizers, callbacks
+from scipy.stats import pearsonr
 
 def build_model(hidden_units, activation, optimizer, l2=0.0):
     model = keras.Sequential([
@@ -36,7 +37,8 @@ def train_and_evaluate(X, y, hidden_units, activation, optimizer,
         
         y_pred = model.predict(X_test)
         mse = mean_squared_error(y_test, y_pred)
-        r2 = r2_score(y_test, y_pred)
+        #r2 = r2_score(y_test, y_pred)
+        r2 = pearsonr(y_test.flatten(), y_pred.flatten())[0] ** 2
 
         mse_scores.append(mse)
         r2_scores.append(r2)
@@ -86,7 +88,8 @@ def plot_scatter(y_true, y_pred, split, target_name):
     min_val = min(y_true.min(), y_pred.min())
     max_val = max(y_true.max(), y_pred.max())
     plt.plot([min_val*0.9, max_val*1.1], [min_val*0.9, max_val*1.1], 'k--', label='y=x')
-    r2 = r2_score(y_true, y_pred)
+    #r2 = r2_score(y_true, y_pred)
+    r2 = pearsonr(y_true.flatten(), y_pred.flatten())[0] ** 2
     plt.xlabel('Experimental')
     plt.ylabel('Model')
     plt.title(f'{target_name} ({split}) - R2={r2:.3f}')
@@ -94,7 +97,7 @@ def plot_scatter(y_true, y_pred, split, target_name):
     plt.show()
 
 def evaluate_best_model(X, y, scaler_y, best_config, target_name,
-                         epochs=200, batch_size=1, test_size=0.3):
+                         epochs=200, batch_size=4, test_size=0.3):
     X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=test_size,random_state=42, shuffle=True
         )
