@@ -2,7 +2,7 @@
     "hidden_units":3,
     "activation":"tanh",
     "optimizer":"sgd",
-    "avg_mse":0.0286588019,
-    "std_mse":0.0230684798,
-    "avg_r2":0.7840039986
+    "avg_mse":0.0372618487,
+    "std_mse":0.0164969083,
+    "avg_r2":0.2952333712
 }

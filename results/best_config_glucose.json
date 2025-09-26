@@ -1,8 +1,8 @@
 {
-    "hidden_units":3,
-    "activation":"relu",
-    "optimizer":"adam",
-    "avg_mse":0.0322574779,
-    "std_mse":0.0094367826,
-    "avg_r2":0.6426038327
+    "hidden_units":4,
+    "activation":"tanh",
+    "optimizer":"sgd",
+    "avg_mse":0.0358551253,
+    "std_mse":0.0160901833,
+    "avg_r2":0.2393230913
 }
