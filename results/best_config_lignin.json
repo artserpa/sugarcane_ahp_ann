@@ -1,8 +1,8 @@
 {
-    "hidden_units":3,
+    "hidden_units":4,
     "activation":"tanh",
     "optimizer":"rmsprop",
-    "avg_mse":0.0357812006,
-    "std_mse":0.0169811543,
-    "avg_r2":0.4093602347
+    "avg_mse":0.053990261,
+    "std_mse":0.0185635683,
+    "avg_r2":-0.5374945773
 }
