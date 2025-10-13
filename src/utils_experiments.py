@@ -1,26 +1,12 @@
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import (
-    RepeatedKFold,
-    GridSearchCV)
-from sklearn.linear_model import(
-    Ridge,
-    RidgeCV
-)
-from sklearn.preprocessing import (
-    StandardScaler, 
-    PolynomialFeatures
-)
+from sklearn.model_selection import RepeatedKFold
+from sklearn.linear_model import Ridge,RidgeCV
+from sklearn.preprocessing import StandardScaler, PolynomialFeatures
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import (
-    mean_squared_error, 
-    r2_score
-)
+from sklearn.metrics import mean_squared_error, r2_score
 from tensorflow import keras
-from tensorflow.keras import (
-    layers, 
-    regularizers
-)
+from tensorflow.keras import layers, regularizers
 import matplotlib.pyplot as plt
 import json
 import os
